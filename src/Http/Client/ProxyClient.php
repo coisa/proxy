@@ -68,14 +68,6 @@ final class ProxyClient implements ClientInterface
         $proxyUri     = $this->uriFactory->createUri((string) $request->getUri());
         $proxyRequest = $request->withUri($proxyUri);
 
-        $response     = $this->client->sendRequest($proxyRequest);
-        $detachedBody = (string) $response->getBody()->detach();
-
-        if (null !== $detachedBody) {
-            $stream   = $this->streamFactory->createStream($detachedBody);
-            $response = $response->withBody($stream);
-        }
-
-        return $response;
+        return $this->client->sendRequest($proxyRequest);
     }
 }

@@ -30,7 +30,9 @@ $container = ContainerFactory::createContainer();
 $request = new ServerRequest('GET', 'https://client.example.invalid/items');
 $handler = $container->get(ProxyRequestHandler::class);
 $middleware = $container->get(ProxyMiddleware::class);
-assert($handler->handle($request) instanceof ResponseInterface);
+$response = $handler->handle($request);
+assert($response instanceof ResponseInterface);
+assert($response->getBody()->getContents() === 'fixture');
 assert($middleware->process($request, $handler) instanceof ResponseInterface);
 
 echo "PHP 7.1 compatibility checks passed.\n";
