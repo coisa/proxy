@@ -3,6 +3,7 @@ on: [push, pull_request]
 jobs:
   tests:
     strategy:
+      fail-fast: false
       matrix:
         operating-system: [ubuntu-24.04]
         php-versions: ['7.1', '7.2', '7.3', '7.4']
@@ -33,8 +34,18 @@ jobs:
           key: ${{ matrix.php-versions }}-composer-${{ hashFiles('**/composer.json') }}
           restore-keys: ${{ matrix.php-versions }}-composer-
 
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --no-suggest
+      # Patched PHPUnit and PHP CS Fixer releases require PHP 7.2 or newer.
+      - name: Select the PHP 7.1 compatibility suite
+        if: matrix.php-versions == '7.1'
+        run: composer remove --dev --no-update --no-interaction phpunit/phpunit coisa/php-cs-fixer
 
-      - name: Run test suite
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Test service providers and HTTP composition on PHP 7.1
+        if: matrix.php-versions == '7.1'
+        run: php -d zend.assertions=1 -d assert.exception=1 tests/Unit/php71.php
+
+      - name: Run PHPUnit
+        if: matrix.php-versions != '7.1'
         run: composer run-script test

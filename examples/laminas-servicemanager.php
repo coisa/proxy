@@ -16,9 +16,11 @@ declare(strict_types=1);
 use CoiSA\Proxy\Container\ConfigProvider\ProxyConfigProvider;
 use CoiSA\Proxy\Http\Message\ProxyUriFactory;
 use Http\Client\Curl\Client;
-use Laminas\Diactoros\ConfigProvider;
 use Laminas\ServiceManager\ServiceManager;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
 
 // Initialize ProxyConfigProvider
 $configProvider = new ProxyConfigProvider();
@@ -37,7 +39,9 @@ $serviceManager->setService('config', $config);
 $serviceManager->configure($configProvider->getDependencies());
 
 // Configure PSR-17 & PSR-18 services
-$serviceManager->configure((new ConfigProvider())->getDependencies());
+$factory = new Psr17Factory();
+$serviceManager->setService(UriFactoryInterface::class, $factory);
+$serviceManager->setService(StreamFactoryInterface::class, $factory);
 $serviceManager->setService(ClientInterface::class, new Client());
 
 return $serviceManager;

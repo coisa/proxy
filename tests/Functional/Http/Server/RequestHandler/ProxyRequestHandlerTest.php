@@ -18,7 +18,7 @@ namespace CoiSA\Proxy\Test\Functional\Http\Server\RequestHandler;
 use CoiSA\Proxy\Http\Message\ProxyUriFactory;
 use CoiSA\Proxy\Http\Server\RequestHandler\ProxyRequestHandler;
 use CoiSA\Proxy\Test\Functional\Container\ContainerFactory;
-use Laminas\Diactoros\ServerRequestFactory;
+use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -49,7 +49,7 @@ final class ProxyRequestHandlerTest extends TestCase
         $proxyUriFactory->setTargetUri(\rtrim(ContainerFactory::DEFAULT_PROXY_URI, '/'));
 
         $this->proxyRequestHandler = $container->get(ProxyRequestHandler::class);
-        $this->serverRequest       = ServerRequestFactory::fromGlobals();
+        $this->serverRequest       = new ServerRequest('GET', 'https://client.example.invalid/');
 
         $this->serverRequest = $this->serverRequest->withUri($this->serverRequest->getUri()->withPath(''));
     }
