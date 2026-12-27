@@ -30,16 +30,17 @@
     "require-dev": {
         "coisa/php-cs-fixer": "^1.0",
         "container-interop/service-provider": "^0.4.0",
-        "infection/infection": "^0.13.6",
-        "laminas/laminas-diactoros": "^2.4",
         "laminas/laminas-servicemanager": "^3.4",
+        "nyholm/psr7": "^1.6.1",
         "php-http/curl-client": "^2.1",
         "php-parallel-lint/php-parallel-lint": "^1.2",
-        "phpunit/phpunit": "^7.5",
-        "sensiolabs/security-checker": "^6.0",
+        "phpunit/phpunit": "^8.5.52 || ^9.6.33",
         "squizlabs/php_codesniffer": "^3.5"
     },
     "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        },
         "prefer-stable": true,
         "sort-packages": true
     },
