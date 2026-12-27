@@ -76,14 +76,23 @@ final class ProxyUriFactory implements UriFactoryInterface
     {
         $target = $this->getTargetUri();
 
-        $proxyUri = $this->uriFactory->createUri($uri)
-            ->withScheme($target->getScheme())
+        $source = $this->uriFactory->createUri($uri);
+        $targetPath = \rtrim($target->getPath(), '/');
+        $alreadyResolved = $source->getScheme() === $target->getScheme()
+            && $source->getAuthority() === $target->getAuthority()
+            && (
+                '' === $targetPath
+                || $source->getPath() === $targetPath
+                || 0 === \strpos($source->getPath(), $targetPath . '/')
+            );
+
+        $proxyUri = $source->withScheme($target->getScheme())
             ->withHost($target->getHost())
             ->withPort($target->getPort());
 
-        if ($this->targetUri->getPath()) {
+        if (!$alreadyResolved) {
             return $proxyUri->withPath(
-                \str_replace('//', '/', $target->getPath() . '/' . $proxyUri->getPath())
+                $targetPath . '/' . \ltrim($proxyUri->getPath(), '/')
             );
         }
 

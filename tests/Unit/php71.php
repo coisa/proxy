@@ -20,6 +20,12 @@ foreach ((new ProxyServiceProvider())->getFactories() as $id => $factory) {
 assert($container->get('config')[ProxyUriFactory::class] === ContainerFactory::DEFAULT_PROXY_URI);
 assert((string) $container->get(ProxyUriFactory::class)->getTargetUri() === ContainerFactory::DEFAULT_PROXY_URI);
 
+$factory = $container->get(ProxyUriFactory::class);
+$factory->setTargetUri('https://proxy.example.invalid/api/');
+$mapped = $factory->createUri('https://client.example.invalid/items?q=1');
+assert((string) $mapped === 'https://proxy.example.invalid/api/items?q=1');
+assert((string) $factory->createUri((string) $mapped) === (string) $mapped);
+
 $container = ContainerFactory::createContainer();
 $request = new ServerRequest('GET', 'https://client.example.invalid/items');
 $handler = $container->get(ProxyRequestHandler::class);
