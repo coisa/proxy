@@ -8,10 +8,8 @@ use CoiSA\Proxy\Http\Client\ProxyClient;
 use CoiSA\Proxy\Http\Message\ProxyUriFactory;
 use CoiSA\Proxy\Http\Server\Middleware\ProxyMiddleware;
 use CoiSA\Proxy\Http\Server\RequestHandler\ProxyRequestHandler;
-use Laminas\Diactoros\Response;
-use Laminas\Diactoros\ServerRequestFactory;
-use Laminas\Diactoros\StreamFactory;
-use Laminas\Diactoros\UriFactory;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -29,10 +27,10 @@ final class ProxyCompositionTest extends TestCase
             'https://example.invalid/',
             'https://example.invalid/api/',
         ];
-        $requests = new ServerRequestFactory();
+        $messages = new Psr17Factory();
         foreach ($targets as $target) {
             foreach (['composed', 'client', 'handler', 'middleware'] as $mode) {
-                $uriFactory = new ProxyUriFactory($target, new UriFactory());
+                $uriFactory = new ProxyUriFactory($target, $messages);
                 $recorder = new class implements ClientInterface, RequestHandlerInterface {
                     public $seen = [];
                     public function sendRequest(RequestInterface $request): ResponseInterface
@@ -45,8 +43,8 @@ final class ProxyCompositionTest extends TestCase
                         return $this->sendRequest($request);
                     }
                 };
-                $request = $requests->createServerRequest('GET', 'https://outside.invalid/items?q=synthetic');
-                $client = new ProxyClient($uriFactory, $recorder, new StreamFactory());
+                $request = $messages->createServerRequest('GET', 'https://outside.invalid/items?q=synthetic');
+                $client = new ProxyClient($uriFactory, $recorder, $messages);
                 $handler = new ProxyRequestHandler($client);
                 if ($mode === 'client') {
                     $client->sendRequest($request);
@@ -63,7 +61,7 @@ final class ProxyCompositionTest extends TestCase
                 self::assertSame((string) $actual, (string) $uriFactory->createUri((string) $actual));
             }
         }
-        $factory = new ProxyUriFactory('https://example.invalid/api', new UriFactory());
+        $factory = new ProxyUriFactory('https://example.invalid/api', $messages);
         self::assertSame('/api/apiary/items', $factory->createUri('https://example.invalid/apiary/items')->getPath());
     }
 }
