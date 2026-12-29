@@ -12,11 +12,11 @@
     "require": {
         "php": ">=7.1",
         "coisa/container": "1.x-dev",
-        "coisa/service-provider": "^1.0",
+        "coisa/service-provider": "^1.0 || ^2.0",
         "psr/container": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
-        "psr/http-message": "^1.0",
+        "psr/http-message": "^1.0 || ^2.0",
         "psr/http-server-handler": "^1.0",
         "psr/http-server-middleware": "^1.0"
     },
